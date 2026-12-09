@@ -1,0 +1,385 @@
+/* =========================================================================
+   PROJETO: GigioNalli Acorde & Estúdio MOBILI / Biblioteca de Controles
+   AUTOR / PROPRIEDADE INTELECTUAL: Giovanni Coutinho Massagardi (GigioNalli)
+   DIREITOS RESERVADOS: Propriedade Intelectual Registrada
+   ARQUIVO: afinador/afinador_ss8000.css
+   DESCRIÇÃO: Estilo compacto SS-8000 para Afinador Sub-Hertz (Protagonismo
+              nos Knobs, Logo Dourada Arredondada, Régua 15 LEDs e Hold 15s)
+========================================================================= */
+
+/* < aqui vamos tratar de PAINEL FRONTAL COMPACTO SS-8000 ^> */
+.gn-afn-modulo {
+  width: 100%;
+  max-width: 360px;
+  background: linear-gradient(180deg, #272b31 0%, #17191d 55%, #101215 100%);
+  border: 2px solid #454c56;
+  border-radius: 9px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gn-cabecalho-afn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #30363e;
+  padding-bottom: 5px;
+  gap: 8px;
+}
+
+.gn-logo-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gn-logo-moldura-dourada {
+  height: 30px;
+  border-radius: 6px;
+  border: 1.5px solid #d4af37;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.35), inset 0 0 3px rgba(245, 215, 110, 0.3);
+  overflow: hidden;
+  background: #050608;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gn-logo-moldura-dourada img {
+  height: 100%;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.ss8-serigrafia {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #cfd6df;
+  text-transform: uppercase;
+}
+
+/* Modo Sobreposição Flutuante (Overlay Mobile) */
+.gn-afn-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 5, 7, 0.88);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+/* Caixa de Privacidade Just-in-Time */
+.gn-privacidade-box {
+  background: #101318;
+  border: 1px solid #3c444f;
+  border-radius: 5px;
+  padding: 7px 8px;
+  font-size: 0.62rem;
+  line-height: 1.3;
+  color: #bfc7d1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gn-privacidade-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.gn-btn-acao-mic {
+  border: 1px solid #4c5562;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.gn-btn-autorizar {
+  background: linear-gradient(180deg, #00c853 0%, #008e3a 100%);
+  color: #ffffff;
+  border-color: #00e676;
+}
+
+.gn-btn-recusar {
+  background: linear-gradient(180deg, #2e343c 0%, #1b1e23 100%);
+  color: #cfd6df;
+}
+/* fim do bloco PAINEL_FRONTAL_COMPACTO */
+
+/* < aqui vamos tratar de VISOR GALVANÔMETRO E DISPLAY DIGITAL DISCRETO ^> */
+.gn-inst-bezel {
+  background: #080a0d;
+  border: 2px solid #383f49;
+  border-radius: 7px;
+  padding: 3px;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9);
+}
+
+.afn-hyb-visor {
+  position: relative;
+  width: 100%;
+  height: 96px;
+  background: radial-gradient(circle at 50% 92%, #132533 0%, #070d12 72%, #04070a 100%);
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.afn-hyb-agulha {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  width: 2.2px;
+  height: 70px;
+  background: linear-gradient(180deg, #ff3d00 0%, #ffaa00 75%, #ffffff 100%);
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(0deg);
+  transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(255, 170, 0, 0.7);
+  z-index: 3;
+}
+
+.afn-hyb-agulha.afinado {
+  background: linear-gradient(180deg, #00e676 0%, #69f0ae 85%, #ffffff 100%);
+  box-shadow: 0 0 9px rgba(0, 230, 118, 0.95);
+}
+
+.afn-hyb-digital-box {
+  position: relative;
+  z-index: 4;
+  background: rgba(5, 8, 12, 0.9);
+  border: 1px solid #2b3a4a;
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.afn-dig-nota {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #38d9eb;
+  letter-spacing: 0.4px;
+}
+
+.afn-dig-dados {
+  font-family: monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #cfdbe6;
+}
+
+.afn-tag-hold {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  background: rgba(255, 170, 0, 0.16);
+  border: 1px solid #ffaa00;
+  color: #ffca28;
+  font-family: monospace;
+  font-size: 0.52rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  display: none;
+  z-index: 5;
+}
+
+.afn-tag-hold.ativo {
+  display: inline-block;
+}
+/* fim do bloco VISOR_GALVANOMETRO_DIGITAL */
+
+/* < aqui vamos tratar de BANNER CORDA E RÉGUA DE 15 LEDS DE POSIÇÃO ^> */
+.gn-corda-banner {
+  background: #0b0d11;
+  border: 1px solid #2d343e;
+  border-radius: 5px;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.gn-corda-destaque {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #7ce8ff;
+}
+
+.gn-orientacao-tarraxa {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #ffaa00;
+}
+
+.gn-orientacao-tarraxa.perfeito {
+  color: #00e676;
+  text-shadow: 0 0 7px rgba(0, 230, 118, 0.55);
+}
+
+.regua-led-box {
+  background: #07090c;
+  border: 1px solid #2c333d;
+  border-radius: 5px;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.regua-led-linha {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 2.5px;
+  align-items: center;
+}
+
+.led-ponto {
+  height: 7px;
+  border-radius: 2px;
+  background: #1b2027;
+  border: 1px solid #282f38;
+  transition: background 0.08s, box-shadow 0.08s;
+}
+
+.led-ponto.centro-alvo {
+  height: 10px;
+  border-color: #2f5c43;
+}
+
+.led-ponto.on-baixo {
+  background: #ffab00;
+  box-shadow: 0 0 6px rgba(255, 171, 0, 0.85);
+  border-color: #ffe57f;
+}
+
+.led-ponto.on-perfeito {
+  background: #00e676;
+  box-shadow: 0 0 9px rgba(0, 230, 118, 0.95);
+  border-color: #b9f6ca;
+}
+
+.led-ponto.on-alto {
+  background: #ff5252;
+  box-shadow: 0 0 6px rgba(255, 82, 82, 0.85);
+  border-color: #ff8a80;
+}
+
+.regua-led-legenda {
+  display: flex;
+  justify-content: space-between;
+  font-family: monospace;
+  font-size: 0.48rem;
+  color: #8b95a2;
+}
+/* fim do bloco BANNER_E_REGUA_LEDS */
+
+/* < aqui vamos tratar de KNOB CALIBRAÇÃO 440HZ E SELETOR SS-8000 ^> */
+.ss8-knob-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.ss8-knob-box:active {
+  cursor: grabbing;
+}
+
+.ss8-knob-corpo {
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #cfd5dc, #7e8690, #e3e8ee, #68707a, #cfd5dc);
+  border: 2px solid #2c3138;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ss8-knob-anel-prata {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f1f4f8, #9aa2ac);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ss8-knob-miolo-preto {
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: #14171b;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.ss8-knob-seta {
+  width: 2.5px;
+  height: 44%;
+  background: #ffffff;
+  border-radius: 2px;
+  margin-top: 2px;
+  box-shadow: 0 0 4px #ffffff;
+}
+
+.ss8-seletor-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ss8-seletor-base {
+  border-radius: 50%;
+  background: radial-gradient(circle, #353b44 0%, #181b20 100%);
+  border: 2px solid #525a66;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.ss8-seletor-aleta {
+  background: linear-gradient(180deg, #e0e5ec 0%, #8a939e 100%);
+  border: 1px solid #23272d;
+  border-radius: 3px;
+  position: relative;
+}
+
+.ss8-seletor-aleta::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 9px;
+  background: #ff3d00;
+  border-radius: 1px;
+}
+/* fim do bloco KNOB_E_SELETOR_SS8000 */

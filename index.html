@@ -1,0 +1,444 @@
+<!-- =========================================================================
+  PROJETO: GigioNalli Acorde & Estúdio MOBILI / Biblioteca de Controles
+  AUTOR / PROPRIEDADE INTELECTUAL: Giovanni Coutinho Massagardi (GigioNalli)
+  DIREITOS RESERVADOS: Propriedade Intelectual Registrada
+  ARQUIVO: afinador/index.html
+  DESCRIÇÃO: Bancada & Módulo Afinador Sub-Hertz (Precisão 0.001 Hz, Régua de
+             15 LEDs com Hold 15s, Visor Digital 0.0c e Knob Calibração 440Hz)
+========================================================================= -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GigioNalli — Afinador Sub-Hertz (0.001 Hz)</title>
+  <link rel="stylesheet" href="afinador_ss8000.css">
+  <style>
+    /* < aqui vamos tratar de LAYOUT DA BANCADA COMPACTA ^> */
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      background: #08090b;
+      color: #e6ebf1;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 100vh;
+    }
+
+    .barra-modos-teste {
+      width: 100%;
+      max-width: 360px;
+      background: #121417;
+      border: 1px solid #383e47;
+      border-radius: 6px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-modo-teste {
+      background: linear-gradient(180deg, #2b3036 0%, #181a1e 100%);
+      color: #38d9eb;
+      border: 1px solid #484f58;
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-size: 0.56rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .controles-superiores-afn {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      background: rgba(6, 7, 9, 0.58);
+      border: 1px solid #2c323a;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    .escala-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .lista-inst {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 0.48rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #9aa2ac;
+      gap: 5px;
+    }
+
+    .inst-ativo {
+      color: #00e676;
+      text-shadow: 0 0 6px rgba(0, 230, 118, 0.6);
+    }
+
+    .rodape-status {
+      background: #050607;
+      border: 1px solid #2e343c;
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-family: monospace;
+      font-size: 0.52rem;
+      color: #8f98a3;
+      text-align: center;
+    }
+    /* fim do bloco LAYOUT_BANCADA_COMPACTA */
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE TESTE (SOBREPOSIÇÃO MOBILE / JANELA PARALELA) -->
+  <div class="barra-modos-teste" id="barraTestes">
+    <button type="button" class="btn-modo-teste" id="btnTestarOverlay">Sobreposição (Mobile)</button>
+    <button type="button" class="btn-modo-teste" id="btnAbrirJanela">Janela Paralela</button>
+  </div>
+
+  <!-- INVÓLUCRO DO ACESSÓRIO AFINADOR -->
+  <div id="containerAcessorio">
+    <main class="gn-afn-modulo" id="moduloAfinador">
+      <!-- CABEÇALHO COMPACTO COM LOGO OFICIAL EMOLDURADA EM DOURADO NO CANTO SUPERIOR ESQUERDO -->
+      <div class="gn-cabecalho-afn">
+        <div class="gn-logo-titulo-wrap">
+          <div class="gn-logo-moldura-dourada" title="GigioNalli • Violão Interativo">
+            <img src="logo_violao_interativo.png" alt="Violão Interativo GigioNalli">
+          </div>
+          <div style="line-height:1.15;">
+            <span class="ss8-serigrafia" style="font-size:0.54rem; display:block;">AFINADOR SUB-HERTZ</span>
+            <small style="color:#ffaa00; font-family:monospace; font-size:0.46rem;">0.001 Hz • HOLD 15s</small>
+          </div>
+        </div>
+        <button type="button" class="btn-modo-teste" id="btnFecharOverlay" style="display:none; color:#ff5252;">FECHAR ✕</button>
+      </div>
+
+      <!-- AVISO DE PRIVACIDADE JUST-IN-TIME -->
+      <div class="gn-privacidade-box" id="boxPrivacidade">
+        <div>
+          <strong style="color:#ffaa00;">Permissão de Microfone (Privacidade Garantida):</strong><br>
+          Para captar a frequência exata das cordas em tempo real, o afinador precisa acessar o microfone. <strong>Nenhum áudio é gravado ou enviado para fora do seu aparelho.</strong>
+        </div>
+        <div class="gn-privacidade-acoes">
+          <button type="button" class="gn-btn-acao-mic gn-btn-recusar" id="btnRecusarMic">Recusar</button>
+          <button type="button" class="gn-btn-acao-mic gn-btn-autorizar" id="btnAutorizarMic">Autorizar Microfone</button>
+        </div>
+      </div>
+
+      <!-- 1. GALVANÔMETRO COM ARCO INTEIRO E RÓTULOS COM FOLGA DE 3MM -->
+      <div class="gn-inst-bezel">
+        <div class="afn-hyb-visor">
+          <span class="afn-tag-hold" id="tagHold">HOLD • 15s</span>
+          <svg class="escala-svg" viewBox="0 0 340 96">
+            <path d="M 38 76 A 145 145 0 0 1 302 76" fill="none" stroke="#38d9eb" stroke-width="1.3"/>
+            <line x1="170" y1="16" x2="170" y2="30" stroke="#00e676" stroke-width="2.6"/>
+            <text x="64" y="68" text-anchor="middle" fill="#7ce8ff" font-size="7" font-weight="bold">-50</text>
+            <text x="114" y="42" text-anchor="middle" fill="#7ce8ff" font-size="7" font-weight="bold">-25</text>
+            <text x="170" y="12" text-anchor="middle" fill="#00e676" font-size="7.2" font-weight="900">0.0 CENTS</text>
+            <text x="226" y="42" text-anchor="middle" fill="#7ce8ff" font-size="7" font-weight="bold">+25</text>
+            <text x="276" y="68" text-anchor="middle" fill="#7ce8ff" font-size="7" font-weight="bold">+50</text>
+          </svg>
+          <div class="afn-hyb-agulha" id="agulhaAfn"></div>
+          <div class="afn-hyb-digital-box">
+            <span class="afn-dig-nota" id="visorNota">--</span>
+            <span class="afn-dig-dados" id="visorFreqCents">0.000 Hz • 0.0c</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNER DISCRETO DE CORDA E TARRAXA -->
+      <div class="gn-corda-banner">
+        <span class="gn-corda-destaque" id="txtCordaAlvo">Aguardando sinal...</span>
+        <span class="gn-orientacao-tarraxa" id="txtTarraxa">Toque uma corda</span>
+      </div>
+
+      <!-- 2. RÉGUA DE 15 LEDS DE POSIÇÃO (CONGELA ONDE PAROU POR 15s) -->
+      <div class="regua-led-box">
+        <div class="regua-led-linha" id="reguaLeds"></div>
+        <div class="regua-led-legenda">
+          <span>◄ APERTAR (-50c)</span>
+          <span style="color:#00e676; font-weight:800;">0.0</span>
+          <span>SOLTAR (+50c) ►</span>
+        </div>
+      </div>
+
+      <!-- 3. CONTROLES SS-8000 EM DESTAQUE: CALIBRAÇÃO LÁ (440Hz) E INSTRUMENTO -->
+      <div class="controles-superiores-afn">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+          <span class="ss8-serigrafia" style="font-size:0.48rem;">CALIBRAÇÃO LÁ</span>
+          <div class="ss8-knob-box" id="knobCalibBox" style="width:78px; height:78px; position:relative;" title="Gire em arco ao redor do botão, ou use a rodinha do mouse. Pingo branco = 440.0 Hz">
+            <!-- Pingo branco fixo às 12h indicando o padrão 440.0 Hz -->
+            <span style="position:absolute; top:2px; left:50%; transform:translateX(-50%); width:5px; height:5px; border-radius:50%; background:#ffffff; box-shadow:0 0 6px #ffffff; z-index:5;"></span>
+            <div class="ss8-knob-corpo" id="knobCalibGiro" style="width:54px; height:54px;">
+              <div class="ss8-knob-anel-prata" style="width:42px; height:42px;">
+                <div class="ss8-knob-miolo-preto"><div class="ss8-knob-seta"></div></div>
+              </div>
+            </div>
+          </div>
+          <span style="font-family:monospace; font-size:0.54rem; color:#38d9eb;" id="lblRefLa">440.0 Hz (Padrão)</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
+          <span class="ss8-serigrafia" style="font-size:0.48rem;">INSTRUMENTO</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <div class="lista-inst" id="listaInst">
+              <span data-modo="cromatico" class="inst-ativo">CROMÁTICO</span>
+              <span data-modo="violao">VIOLÃO/GUIT</span>
+              <span data-modo="cavaquinho">CAVAQUINHO</span>
+            </div>
+            <div class="ss8-seletor-box" id="selInstBox" style="width:66px; height:66px;">
+              <div class="ss8-seletor-base" id="selInstAleta" style="width:38px; height:38px;">
+                <div class="ss8-seletor-aleta" style="height:44px; width:10px;"></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="gn-btn-acao-mic gn-btn-recusar" id="btnPararMic" style="padding:2px 7px; font-size:0.5rem; display:none;">Desligar Mic</button>
+        </div>
+      </div>
+
+      <div class="rodape-status" id="statusMotor">
+        Status: Aguardando autorização de microfone
+      </div>
+    </main>
+  </div>
+
+  <script src="motor_afinador_yin.js"></script>
+  <script>
+    /* < aqui vamos tratar de INTEGRAÇÃO DA BANCADA COM O MOTOR SUB-HERTZ ^> */
+    const agulhaAfn = document.getElementById('agulhaAfn');
+    const visorNota = document.getElementById('visorNota');
+    const visorFreqCents = document.getElementById('visorFreqCents');
+    const txtCordaAlvo = document.getElementById('txtCordaAlvo');
+    const txtTarraxa = document.getElementById('txtTarraxa');
+    const tagHold = document.getElementById('tagHold');
+    const statusMotor = document.getElementById('statusMotor');
+    const boxPrivacidade = document.getElementById('boxPrivacidade');
+    const btnPararMic = document.getElementById('btnPararMic');
+
+ // Monta os 15 LEDs da régua de posição (-50c ... 0.0 ... +50c)
+    const reguaLeds = document.getElementById('reguaLeds');
+    for (let i = 0; i < 15; i++) {
+      const led = document.createElement('div');
+      led.className = 'led-ponto' + (i === 7 ? ' centro-alvo' : '');
+      reguaLeds.appendChild(led);
+    }
+    const listaLeds = document.querySelectorAll('#reguaLeds .led-ponto');
+
+    function atualizarReguaLeds(cents, afinado) {
+      listaLeds.forEach(l => l.classList.remove('on-baixo', 'on-perfeito', 'on-alto'));
+      if (cents === null || isNaN(cents)) return;
+
+      const limitado = Math.max(-50, Math.min(50, cents));
+      const idx = afinado ? 7 : Math.round(((limitado + 50) / 100) * 14);
+      const ledAlvo = listaLeds[idx];
+      if (!ledAlvo) return;
+
+      if (idx === 7 || afinado) {
+        ledAlvo.classList.add('on-perfeito');
+      } else if (idx < 7) {
+        ledAlvo.classList.add('on-baixo');
+      } else {
+        ledAlvo.classList.add('on-alto');
+      }
+    }
+
+    function renderizarEstadoAfinacao(dados) {
+      if (!dados) {
+        agulhaAfn.style.transform = 'translateX(-50%) rotate(0deg)';
+        agulhaAfn.classList.remove('afinado');
+        visorNota.textContent = '--';
+        visorNota.style.color = '#38d9eb';
+        visorFreqCents.textContent = '0.000 Hz • 0.0c';
+        txtCordaAlvo.textContent = 'Aguardando sinal...';
+        txtTarraxa.classList.remove('perfeito');
+        txtTarraxa.textContent = 'Toque uma corda';
+        tagHold.classList.remove('ativo');
+        atualizarReguaLeds(null, false);
+        return;
+      }
+
+      const centsLimitado = Math.max(-50, Math.min(50, dados.cents));
+      agulhaAfn.style.transform = `translateX(-50%) rotate(${centsLimitado * 0.82}deg)`;
+      agulhaAfn.classList.toggle('afinado', dados.afinado);
+
+      visorNota.textContent = `${dados.nota}${dados.oitava}`;
+      const sinal = dados.cents > 0 ? '+' : '';
+      visorFreqCents.textContent = `${dados.frequencia.toFixed(3)} Hz • ${sinal}${dados.cents.toFixed(1)}c`;
+      txtCordaAlvo.textContent = dados.cordaAlvo;
+
+      txtTarraxa.classList.remove('perfeito');
+      if (dados.afinado) {
+        visorNota.style.color = '#00e676';
+        txtTarraxa.classList.add('perfeito');
+        txtTarraxa.textContent = '● AFINADO PERFEITO (0.0)';
+      } else if (dados.cents < 0) {
+        visorNota.style.color = '#ffaa00';
+        txtTarraxa.textContent = '◄ BAIXO (Apertar)';
+      } else {
+        visorNota.style.color = '#ff5252';
+        txtTarraxa.textContent = 'ALTO (Soltar) ►';
+      }
+
+      if (dados.congelado) {
+        tagHold.textContent = `HOLD • ${dados.segundosRestantes}s`;
+        tagHold.classList.add('ativo');
+      } else {
+        tagHold.classList.remove('ativo');
+      }
+
+      atualizarReguaLeds(dados.cents, dados.afinado);
+    }
+
+    const motor = new MotorAfinadorGigioNalli({
+      onStatus: (st) => {
+        statusMotor.textContent = `Status: ${st.mensagem}`;
+        if (st.tipo === 'ativo') {
+          boxPrivacidade.style.display = 'none';
+          btnPararMic.style.display = 'inline-block';
+        } else {
+          btnPararMic.style.display = 'none';
+          renderizarEstadoAfinacao(null);
+        }
+      },
+      onLeitura: (dados) => renderizarEstadoAfinacao(dados),
+      onCongelado: (dados) => renderizarEstadoAfinacao(dados)
+    });
+
+    document.getElementById('btnAutorizarMic').addEventListener('click', () => motor.iniciar());
+    document.getElementById('btnRecusarMic').addEventListener('click', () => {
+      boxPrivacidade.style.display = 'none';
+      statusMotor.textContent = 'Status: Acesso recusado pelo usuário (Modo espera ativo)';
+    });
+    btnPararMic.addEventListener('click', () => {
+      motor.parar();
+      boxPrivacidade.style.display = 'flex';
+    });
+
+    /* < aqui vamos tratar de KNOB CALIBRAÇÃO LÁ COM GIRO ANGULAR REAL (TOUCH + MOUSE + WHEEL) ^> */
+    const knobCalibBox = document.getElementById('knobCalibBox');
+    const knobCalibGiro = document.getElementById('knobCalibGiro');
+    const lblRefLa = document.getElementById('lblRefLa');
+    let refLa = 440.0;
+    let arrastandoCalib = false;
+    let anguloAnterior = 0;
+
+    function obterAnguloToque(clientX, clientY) {
+      const rect = knobCalibBox.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
+    }
+
+    function aplicarValorCalibracao(novoValor, usarEncaixeMagnetico = true) {
+      let valor = Math.max(415.0, Math.min(466.0, +novoValor.toFixed(1)));
+
+      if (usarEncaixeMagnetico && Math.abs(valor - 440.0) <= 0.25) {
+        valor = 440.0;
+      }
+
+      refLa = valor;
+      motor.setReferenciaLa(refLa);
+      lblRefLa.textContent = refLa === 440.0 ? '440.0 Hz (Padrão)' : `${refLa.toFixed(1)} Hz`;
+
+      const ang = refLa >= 440.0
+        ? ((refLa - 440.0) / 26.0) * 135
+        : ((refLa - 440.0) / 25.0) * 135;
+      knobCalibGiro.style.transform = `rotate(${ang}deg)`;
+    }
+
+    knobCalibBox.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      arrastandoCalib = true;
+      anguloAnterior = obterAnguloToque(e.clientX, e.clientY);
+      knobCalibBox.setPointerCapture(e.pointerId);
+    });
+
+    knobCalibBox.addEventListener('pointermove', (e) => {
+      if (!arrastandoCalib) return;
+      e.preventDefault();
+      const anguloAtual = obterAnguloToque(e.clientX, e.clientY);
+      let deltaAng = anguloAtual - anguloAnterior;
+
+      // Corrige a passagem pelo salto de -180° / +180° sem nunca inverter o sentido
+      if (deltaAng > 180) deltaAng -= 360;
+      if (deltaAng < -180) deltaAng += 360;
+
+      anguloAnterior = anguloAtual;
+      aplicarValorCalibracao(refLa + deltaAng * 0.055, true);
+    });
+
+    function finalizarGiroCalib(e) {
+      if (!arrastandoCalib) return;
+      arrastandoCalib = false;
+      try { knobCalibBox.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    knobCalibBox.addEventListener('pointerup', finalizarGiroCalib);
+    knobCalibBox.addEventListener('pointercancel', finalizarGiroCalib);
+
+    knobCalibBox.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const passo = e.deltaY < 0 ? 0.5 : -0.5;
+      aplicarValorCalibracao(refLa + passo, false);
+    }, { passive: false });
+
+    knobCalibBox.addEventListener('dblclick', () => {
+      aplicarValorCalibracao(440.0, true);
+    });
+    /* fim do bloco KNOB_CALIBRACAO */
+
+    // Seletor de Instrumento
+    const selInstBox = document.getElementById('selInstBox');
+    const selInstAleta = document.getElementById('selInstAleta');
+    const itensInst = document.querySelectorAll('#listaInst span');
+    const angulosInst = [-62, -90, -118];
+    let idxInst = 0;
+    selInstAleta.style.transform = `rotate(${angulosInst[0]}deg)`;
+
+    selInstBox.addEventListener('click', () => {
+      idxInst = (idxInst + 1) % angulosInst.length;
+      selInstAleta.style.transform = `rotate(${angulosInst[idxInst]}deg)`;
+      itensInst.forEach(el => el.classList.remove('inst-ativo'));
+      itensInst[idxInst].classList.add('inst-ativo');
+      motor.setModoInstrumento(itensInst[idxInst].getAttribute('data-modo'));
+    });
+
+    // Testes de Sobreposição e Janela Paralela
+    const containerAcessorio = document.getElementById('containerAcessorio');
+    const btnFecharOverlay = document.getElementById('btnFecharOverlay');
+
+    document.getElementById('btnTestarOverlay').addEventListener('click', () => {
+      containerAcessorio.classList.add('gn-afn-overlay');
+      btnFecharOverlay.style.display = 'inline-block';
+    });
+
+    btnFecharOverlay.addEventListener('click', () => {
+      containerAcessorio.classList.remove('gn-afn-overlay');
+      btnFecharOverlay.style.display = 'none';
+    });
+
+    document.getElementById('btnAbrirJanela').addEventListener('click', () => {
+      motor.parar();
+      window.open(window.location.href + '?janela=1', 'AfinadorGigioNalli', 'width=410,height=510,resizable=yes');
+    });
+
+    if (window.location.search.includes('janela=1')) {
+      document.getElementById('barraTestes').style.display = 'none';
+    }
+    /* fim do bloco INTEGRACAO_BANCADA_AFINADOR */
+  </script>
+</body>
+</html>
